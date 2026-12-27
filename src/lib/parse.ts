@@ -148,10 +148,10 @@ export function parseSchedule(items: TextItem[], fileName?: string): ParsedMonth
     to: isoFromDMY(pm[4], pm[5], pm[6]),
   };
 
-  const whoItem = items.find((i) => /^\d+\s+.+\s+[A-Z]{3}-[A-Z]+-[A-Z]+$/.test(i.str));
+  const whoItem = items.find((i) => /^\d+\s+.+\s+[A-Z]{3}-[A-Z0-9]+(?:-[A-Z0-9]+)?$/.test(i.str));
   if (!whoItem) throw new ParseError("Не найдена строка с сотрудником (номер, имя, база).");
-  const wm = whoItem.str.match(/^(\d+)\s+(.+?)\s+([A-Z]{3})-([A-Z]+)-([A-Z]+)$/)!;
-  const employee = { id: wm[1], name: wm[2], base: wm[3], role: wm[4], fleet: wm[5] };
+  const wm = whoItem.str.match(/^(\d+)\s+(.+?)\s+([A-Z]{3})-([A-Z0-9]+)(?:-([A-Z0-9]+))?$/)!;
+  const employee = { id: wm[1], name: wm[2], base: wm[3], role: wm[4], fleet: wm[5] ?? "" };
   const baseTz = airportOf(employee.base)?.tz ?? DEFAULT_TZ;
 
   // ── сетка по дням ────────────────────────────────────────────────────────

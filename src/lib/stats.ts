@@ -84,6 +84,9 @@ export interface YearStats {
   weekdays: number[]; // пн..вс — рейсов
 }
 
+/** Роли лётного экипажа; всё остальное в составе — кабинный экипаж (IS, PU, FJ, FY …). */
+const PILOT_ROLES = new Set(["CP", "FO", "SO", "RP", "FE", "CA", "PI"]);
+
 const nameCase = (s: string) =>
   s.toLowerCase().replace(/(^|[\s-])(\p{L})/gu, (_, a, b) => a + b.toUpperCase());
 
@@ -408,7 +411,10 @@ export function computeStats(model: YearModel): YearStats {
       top: top(null, 5),
       captains: top(["CP"], 3),
       firstOfficers: top(["FO"], 3),
-      cabin: top(["IS", "LI", "FY", "CC", "SR"], 5),
+      cabin: list
+        .filter((p) => !PILOT_ROLES.has(p.role))
+        .sort(byTogether)
+        .slice(0, 5),
     },
     delays: { totalMin: delayTotal, worst: delayWorst, dutiesWithDelay },
     memoReasons,

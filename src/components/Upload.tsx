@@ -54,8 +54,8 @@ export function Upload({ entries, onFiles, onRemove, onBuild, checks = [] }: Pro
           Итоги вашего <em>года</em> в небе
         </h1>
         <p className="hero-sub">
-          Загрузите ежемесячные отчёты <b>Personal Crew Schedule Report</b> — получите красивый PDF: налёт, направления, кодировки
-          графика, рекорды и с кем летали чаще всего.
+          Загрузите ежемесячные отчёты <b>Personal Crew Schedule Report</b> — сайт сам определит месяц, имя и рейсы, посчитает
+          налёт, направления, кодировки графика, рекорды и с кем летали чаще всего, и сразу покажет итоги.
         </p>
         <ul className="hero-points">
           <li>

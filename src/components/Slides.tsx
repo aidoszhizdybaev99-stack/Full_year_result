@@ -396,7 +396,15 @@ function Months({ st, n, total }: { st: YearStats; n: number; total: number }) {
 }
 
 /* ── 8. Экипаж ────────────────────────────────────────────────────────── */
-const ROLE_RU: Record<string, string> = { CP: "Капитан", FO: "Второй пилот", IS: "Старший бортпроводник", LI: "Лидер", FY: "Бортпроводник" };
+const ROLE_RU: Record<string, string> = {
+  CP: "Капитан",
+  FO: "Второй пилот",
+  PU: "Пурсер",
+  IS: "Старший бортпроводник",
+  LI: "Лидер",
+  FY: "Бортпроводник",
+  FJ: "Бортпроводник",
+};
 
 function Crew({ st, n, total }: { st: YearStats; n: number; total: number }) {
   const c = st.crew;

@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from "react";
+import type { FileEntry } from "./Upload.tsx";
 import { exportSlidesToPdf } from "../lib/exportPdf.ts";
 import type { YearStats } from "../lib/stats.ts";
 import { prettyName } from "../lib/stats.ts";
@@ -10,10 +11,14 @@ interface Props {
   stats: YearStats;
   warnings: string[];
   checks: BlockCheck[];
+  parsing: boolean;
+  problems: FileEntry[];
+  onAddFiles: (files: File[]) => void;
   onBack: () => void;
 }
 
-export function Results({ stats, warnings, checks, onBack }: Props) {
+export function Results({ stats, warnings, checks, parsing, problems, onAddFiles, onBack }: Props) {
+  const picker = useRef<HTMLInputElement>(null);
   const verified = checks.filter((c) => c.ok).length;
   const slides = useMemo(() => buildSlides(stats), [stats]);
   const root = useRef<HTMLDivElement>(null);
@@ -45,10 +50,43 @@ export function Results({ stats, warnings, checks, onBack }: Props) {
         <div className="bar-title">
           Итоги {stats.year} · {prettyName(stats.employee.name)}
         </div>
-        <button className="cta small" onClick={download} disabled={!!progress}>
+        <input
+          ref={picker}
+          type="file"
+          accept="application/pdf,.pdf"
+          multiple
+          hidden
+          onChange={(e) => {
+            const files = [...(e.target.files ?? [])];
+            if (files.length) onAddFiles(files);
+            e.target.value = "";
+          }}
+        />
+        <button className="ghost" onClick={() => picker.current?.click()}>
+          + Файлы
+        </button>
+        <button className="cta small" onClick={download} disabled={!!progress || parsing}>
           {progress ? `Собираю PDF… ${progress.done}/${progress.total}` : "Скачать PDF"}
         </button>
       </header>
+      <div className="summary">
+        <span>
+          <b>{prettyName(stats.employee.name)}</b> · {stats.employee.id} · база {stats.employee.base}
+        </span>
+        <span>
+          Загружено месяцев: <b>{stats.months.length}</b> · рейсов: <b>{stats.flights}</b>
+        </span>
+        {parsing && <span className="busy">Читаю новые файлы…</span>}
+      </div>
+      {problems.length > 0 && (
+        <div className="warn">
+          {problems.map((p) => (
+            <p key={p.id}>
+              Не удалось прочитать «{p.name}»: {p.error ?? "ошибка"}
+            </p>
+          ))}
+        </div>
+      )}
       {(warnings.length > 0 || error || stats.missingMonths.length > 0) && (
         <div className="warn">
           {error && <p>{error}</p>}

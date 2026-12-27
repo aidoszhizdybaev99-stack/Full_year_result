@@ -368,3 +368,20 @@
   font-size: 14px;
   color: #7fe0a8;
 }
+
+.summary {
+  max-width: 1180px;
+  margin: 14px auto 0;
+  padding: 0 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 24px;
+  font-size: 14px;
+  color: var(--ink-dim);
+}
+.summary b {
+  color: #fff;
+}
+.summary .busy {
+  color: var(--gold-300);
+}

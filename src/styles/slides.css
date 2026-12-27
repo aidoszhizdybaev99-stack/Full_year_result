@@ -313,6 +313,7 @@
 
 /* карта */
 .map-wrap {
+  flex: none;
   margin: 0 -20px;
   border-radius: 34px;
   background: radial-gradient(circle at 50% 40%, rgba(22, 57, 154, 0.45), rgba(5, 15, 43, 0.4));
@@ -324,11 +325,30 @@
 }
 .map-label {
   font-family: var(--font-sans);
-  font-size: 22px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  fill: #dbe8ff;
+  font-size: 23px;
+  font-weight: 600;
+  fill: #eef4ff;
+  paint-order: stroke;
+  stroke: #07163a;
+  stroke-width: 5px;
+  stroke-linejoin: round;
 }
+.land {
+  fill: rgba(143, 184, 255, 0.2);
+  stroke: rgba(190, 215, 255, 0.4);
+  stroke-width: 1;
+}
+.map-base {
+  font-family: var(--font-sans);
+  font-size: 27px;
+  font-weight: 700;
+  fill: #f5e2a6;
+  paint-order: stroke;
+  stroke: #07163a;
+  stroke-width: 6px;
+  stroke-linejoin: round;
+}
+
 .routes {
   list-style: none;
   padding: 0;

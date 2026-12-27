@@ -148,9 +148,26 @@ export function parseSchedule(items: TextItem[], fileName?: string): ParsedMonth
     to: isoFromDMY(pm[4], pm[5], pm[6]),
   };
 
-  const whoItem = items.find((i) => /^\d+\s+.+\s+[A-Z]{3}-[A-Z0-9]+(?:-[A-Z0-9]+)?$/.test(i.str));
-  if (!whoItem) throw new ParseError("Не найдена строка с сотрудником (номер, имя, база).");
-  const wm = whoItem.str.match(/^(\d+)\s+(.+?)\s+([A-Z]{3})-([A-Z0-9]+)(?:-([A-Z0-9]+))?$/)!;
+  // Строка «номер ИМЯ ФАМИЛИЯ БАЗА-ПОЗИЦИЯ-ФЛОТ». PDF может отдать её одним куском или несколькими —
+  // поэтому склеиваем элементы первой страницы по строкам (одинаковая высота y).
+  const WHO = /^(\d+)\s+(.+?)\s+([A-Z]{3})\s*[-–—]\s*([A-Z0-9]+)(?:\s*[-–—]\s*([A-Z0-9]+))?\s*$/;
+  const lines = new Map<number, TextItem[]>();
+  for (const it of items.filter((i) => i.page === 1)) {
+    const key = [...lines.keys()].find((y) => Math.abs(y - it.y) <= 2) ?? it.y;
+    lines.set(key, [...(lines.get(key) ?? []), it]);
+  }
+  let wm: RegExpMatchArray | null = null;
+  for (const [, row] of [...lines.entries()].sort((a, b) => b[0] - a[0])) {
+    const text = row
+      .sort((a, b) => a.x - b.x)
+      .map((i) => i.str)
+      .join(" ")
+      .replace(/\s+/g, " ")
+      .trim();
+    wm = text.match(WHO);
+    if (wm) break;
+  }
+  if (!wm) throw new ParseError("Не найдена строка с сотрудником (номер, имя, база).");
   const employee = { id: wm[1], name: wm[2], base: wm[3], role: wm[4], fleet: wm[5] ?? "" };
   const baseTz = airportOf(employee.base)?.tz ?? DEFAULT_TZ;
 

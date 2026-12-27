@@ -396,15 +396,12 @@ function Months({ st, n, total }: { st: YearStats; n: number; total: number }) {
 }
 
 /* ── 8. Экипаж ────────────────────────────────────────────────────────── */
+/** Расшифровываем только то, в чём уверены; остальные позиции показываем кодом (FY, FJ, PU, IS, LI, PS …). */
 const ROLE_RU: Record<string, string> = {
   CP: "Капитан",
   FO: "Второй пилот",
-  PU: "Пурсер",
-  IS: "Старший бортпроводник",
-  LI: "Лидер",
-  FY: "Бортпроводник",
-  FJ: "Бортпроводник",
 };
+const roleLabel = (code: string) => ROLE_RU[code] ?? `Кабинный экипаж · ${code}`;
 
 function Crew({ st, n, total }: { st: YearStats; n: number; total: number }) {
   const c = st.crew;
@@ -417,7 +414,7 @@ function Crew({ st, n, total }: { st: YearStats; n: number; total: number }) {
             <span className="rank">{i + 1}</span>
             <div className="p-main">
               <b>{p.name}</b>
-              <span>{ROLE_RU[p.role] ?? p.role}</span>
+              <span>{roleLabel(p.role)}</span>
             </div>
             <div className="p-val">
               <b>{p.days}</b>

@@ -340,3 +340,31 @@
     justify-content: space-between;
   }
 }
+
+.mchip {
+  position: relative;
+}
+.mchip .mark {
+  position: absolute;
+  right: 8px;
+  top: 6px;
+  font-style: normal;
+  font-size: 12px;
+}
+.mchip .mark.ok {
+  color: #7fe0a8;
+}
+.mchip .mark.bad {
+  color: var(--danger);
+}
+.mchip.bad {
+  border-color: rgba(255, 141, 141, 0.7);
+  background: rgba(255, 141, 141, 0.1);
+}
+.verified {
+  max-width: 1180px;
+  margin: 12px auto 0;
+  padding: 0 20px;
+  font-size: 14px;
+  color: #7fe0a8;
+}

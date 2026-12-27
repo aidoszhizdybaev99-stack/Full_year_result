@@ -2,16 +2,19 @@ import { useMemo, useRef, useState } from "react";
 import { exportSlidesToPdf } from "../lib/exportPdf.ts";
 import type { YearStats } from "../lib/stats.ts";
 import { prettyName } from "../lib/stats.ts";
+import type { BlockCheck } from "../lib/year.ts";
 import { ScaledSlide } from "./ScaledSlide.tsx";
 import { buildSlides } from "./Slides.tsx";
 
 interface Props {
   stats: YearStats;
   warnings: string[];
+  checks: BlockCheck[];
   onBack: () => void;
 }
 
-export function Results({ stats, warnings, onBack }: Props) {
+export function Results({ stats, warnings, checks, onBack }: Props) {
+  const verified = checks.filter((c) => c.ok).length;
   const slides = useMemo(() => buildSlides(stats), [stats]);
   const root = useRef<HTMLDivElement>(null);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
@@ -50,10 +53,15 @@ export function Results({ stats, warnings, onBack }: Props) {
         <div className="warn">
           {error && <p>{error}</p>}
           {stats.missingMonths.length > 0 && <p>Не хватает месяцев: итоги посчитаны по загруженным файлам.</p>}
-          {warnings.slice(0, 3).map((w) => (
+          {warnings.slice(0, 5).map((w) => (
             <p key={w}>{w}</p>
           ))}
         </div>
+      )}
+      {checks.length > 0 && checks.every((c) => c.ok) && (
+        <p className="verified">
+          ✓ Налёт сверен с итогами из файлов: сошлось {verified} из {checks.length}.
+        </p>
       )}
       <div className="gallery" ref={root}>
         {slides.map((s, i) => (

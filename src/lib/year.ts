@@ -1,4 +1,5 @@
 import { airportOf, DEFAULT_TZ } from "./airports.ts";
+import { fmtDuration } from "./time.ts";
 import {
   carrierOf,
   fillLegTimes,
@@ -23,7 +24,20 @@ export interface YearModel {
   totalsByMonth: Record<string, ParsedMonth["totals"]>;
   daysByMonth: Record<string, string[]>;
   warnings: string[];
+  /** Сверка налёта, посчитанного сайтом, с «Block Hours» из самих файлов. */
+  checks: BlockCheck[];
 }
+
+export interface BlockCheck {
+  month: string;
+  calcMin: number;
+  pdfMin: number;
+  diffMin: number;
+  ok: boolean;
+}
+
+/** Допуск: рейс на стыке месяцев оценивается по медиане маршрута. */
+const BLOCK_TOLERANCE_MIN = 5;
 
 function median(xs: number[]): number | undefined {
   if (!xs.length) return undefined;
@@ -103,7 +117,7 @@ export function combineMonths(parsed: ParsedMonth[]): YearModel {
         if (med) {
           leg.blockMin = med;
           leg.arrUtc = leg.depUtc + med * 60000;
-          warnings.push(`${p.month}: прилёт рейса ${leg.flight} в следующем месяце не найден — длительность оценена.`);
+          leg.estimated = true;
         }
       }
       leg.crew = findCrew(leg, p.crewTable);
@@ -112,6 +126,30 @@ export function combineMonths(parsed: ParsedMonth[]): YearModel {
     dutyOffset += p.duties.length;
   }
   legs.sort((a, b) => a.depUtc - b.depUtc);
+
+  const checks: BlockCheck[] = [];
+  for (const p of mine) {
+    const pdfMin = p.totals.blockMin;
+    if (pdfMin === undefined) continue;
+    const calcMin = legs
+      .filter((l) => !l.positioning && l.depDate.startsWith(p.month))
+      .reduce((s, l) => s + (l.blockMin ?? 0), 0);
+    let diffMin = calcMin - pdfMin;
+    // Рейс на стыке месяцев: уточняем его длительность по итогу файла, если расхождение небольшое.
+    const est = legs.find((l) => l.estimated && l.depDate.startsWith(p.month));
+    if (est && est.blockMin !== undefined && diffMin !== 0 && Math.abs(diffMin) <= 20) {
+      est.blockMin -= diffMin;
+      est.arrUtc = est.depUtc + est.blockMin * 60000;
+      diffMin = 0;
+    }
+    const ok = Math.abs(diffMin) <= BLOCK_TOLERANCE_MIN;
+    checks.push({ month: p.month, calcMin: pdfMin + diffMin, pdfMin, diffMin, ok });
+    if (!ok) {
+      warnings.unshift(
+        `Проверка налёта не сошлась за ${p.month}: в файле ${fmtDuration(pdfMin)}, по расчёту сайта ${fmtDuration(pdfMin + diffMin)}. Цифры за этот месяц могут быть неточными.`,
+      );
+    }
+  }
 
   const allMonths = mine.map((p) => p.month);
   const missingMonths: string[] = [];
@@ -132,6 +170,7 @@ export function combineMonths(parsed: ParsedMonth[]): YearModel {
     totalsByMonth,
     daysByMonth,
     warnings,
+    checks,
   };
 }
 

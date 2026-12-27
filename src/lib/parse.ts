@@ -28,6 +28,8 @@ export interface Leg {
   aircraft?: string;
   dutyId: number;
   crew: CrewMember[];
+  /** длительность рейса оценена, а не прочитана из файла */
+  estimated?: boolean;
 }
 
 export interface Duty {

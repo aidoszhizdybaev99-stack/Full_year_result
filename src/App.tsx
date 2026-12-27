@@ -48,7 +48,7 @@ export default function App() {
   }, [parsedList]);
 
   if (showResults && analysis) {
-    return <Results stats={analysis.stats} warnings={analysis.model.warnings} onBack={() => setShowResults(false)} />;
+    return <Results stats={analysis.stats} warnings={analysis.model.warnings} checks={analysis.model.checks} onBack={() => setShowResults(false)} />;
   }
 
   return (
@@ -57,6 +57,7 @@ export default function App() {
       onFiles={addFiles}
       onRemove={(id) => setEntries((prev) => prev.filter((e) => e.id !== id))}
       onBuild={() => setShowResults(true)}
+      checks={analysis?.model.checks ?? []}
     />
   );
 }

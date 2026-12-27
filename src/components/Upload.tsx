@@ -2,6 +2,7 @@ import { useRef, useState, type DragEvent } from "react";
 import { fmtHM, MONTHS_SHORT, plural } from "../lib/format.ts";
 import type { ParsedMonth } from "../lib/parse.ts";
 import { prettyName } from "../lib/stats.ts";
+import type { BlockCheck } from "../lib/year.ts";
 import { Garland, PlaneIcon, Snow, Star } from "./decor.tsx";
 
 export interface FileEntry {
@@ -17,10 +18,11 @@ interface Props {
   onFiles: (files: File[]) => void;
   onRemove: (id: string) => void;
   onBuild: () => void;
-  onDemoHint?: () => void;
+  checks?: BlockCheck[];
 }
 
-export function Upload({ entries, onFiles, onRemove, onBuild }: Props) {
+export function Upload({ entries, onFiles, onRemove, onBuild, checks = [] }: Props) {
+  const checkOf = new Map(checks.map((c) => [c.month, c]));
   const input = useRef<HTMLInputElement>(null);
   const [drag, setDrag] = useState(false);
   const ok = entries.filter((e) => e.status === "ok" && e.parsed);
@@ -102,12 +104,14 @@ export function Upload({ entries, onFiles, onRemove, onBuild }: Props) {
             const e = byMonth.get(key);
             const p = e?.parsed;
             const own = p?.legs.filter((l) => !l.positioning) ?? [];
+            const chk = checkOf.get(key);
             return (
-              <div key={key} className={`mchip ${p ? "has" : ""}`}>
+              <div key={key} className={`mchip ${p ? "has" : ""} ${chk && !chk.ok ? "bad" : ""}`} title={chk && !chk.ok ? "Налёт не сошёлся с итогом в файле" : undefined}>
                 <span className="m-name">{label}</span>
                 {p ? (
                   <>
                     <b>{own.length}</b>
+                    {chk && <i className={`mark ${chk.ok ? "ok" : "bad"}`}>{chk.ok ? "✓" : "⚠"}</i>}
                     <small>{own.length ? `${fmtHM(p.totals.blockMin ?? own.reduce((s, l) => s + (l.blockMin ?? 0), 0))} ч` : "без рейсов"}</small>
                   </>
                 ) : (

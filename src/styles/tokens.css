@@ -1,0 +1,53 @@
+@import "@fontsource/montserrat/cyrillic-400.css";
+@import "@fontsource/montserrat/cyrillic-600.css";
+@import "@fontsource/montserrat/cyrillic-700.css";
+@import "@fontsource/montserrat/latin-400.css";
+@import "@fontsource/montserrat/latin-600.css";
+@import "@fontsource/montserrat/latin-700.css";
+@import "@fontsource/playfair-display/cyrillic-700.css";
+@import "@fontsource/playfair-display/cyrillic-800.css";
+@import "@fontsource/playfair-display/latin-700.css";
+@import "@fontsource/playfair-display/latin-800.css";
+
+:root {
+  --navy-950: #050f2b;
+  --navy-900: #081a45;
+  --navy-800: #0d2766;
+  --navy-700: #16399a;
+  --sky: #8fb8ff;
+  --frost: #dbe8ff;
+  --gold-300: #f5e2a6;
+  --gold-400: #e8c877;
+  --gold-500: #cfa24a;
+  --gold-600: #a8782b;
+  --ink: #eaf1ff;
+  --ink-dim: #9db3de;
+  --danger: #ff8d8d;
+
+  --font-sans: "Montserrat", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: "Playfair Display", Georgia, "Times New Roman", serif;
+  --gold-grad: linear-gradient(135deg, var(--gold-300), var(--gold-400) 45%, var(--gold-500));
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  color: var(--ink);
+  background: var(--navy-950);
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
